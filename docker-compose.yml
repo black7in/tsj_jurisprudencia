@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: tsj_postgres
+    environment:
+      POSTGRES_USER: tsj
+      POSTGRES_PASSWORD: tsj
+      POSTGRES_DB: tsj_jurisprudencia
+    ports:
+      - "5433:5432"
+    volumes:
+      - tsj_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tsj"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  tsj_pgdata:
