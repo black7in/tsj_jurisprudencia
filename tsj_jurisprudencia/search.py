@@ -261,8 +261,8 @@ class SearchService:
         pregunta = pregunta.strip()
         if len(pregunta) < 10:
             raise ConsultaNoJuridicaError("La consulta es demasiado corta. Por favor formulá una pregunta completa sobre jurisprudencia boliviana.")
-        if len(pregunta) > 500:
-            raise ConsultaNoJuridicaError("La consulta es demasiado larga. Resumí tu pregunta en menos de 500 caracteres.")
+        if len(pregunta) > 2000:
+            raise ConsultaNoJuridicaError("La consulta es demasiado larga. Resumí tu pregunta en menos de 2000 caracteres.")
 
         # FASE 1: LLM analiza la pregunta
         await _emit("analizando", "Clasificando la consulta con IA...")

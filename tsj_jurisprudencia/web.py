@@ -5,6 +5,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -14,7 +15,7 @@ from .rate_limiter import RateLimiter
 log = logging.getLogger(__name__)
 
 # Config del rate limiter: 5 consultas por IP cada 10 minutos
-limiter = RateLimiter(max_requests=5, window_seconds=600)
+limiter = RateLimiter(max_requests=100, window_seconds=600)
 
 
 @asynccontextmanager
@@ -28,6 +29,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="JurisIA — Búsqueda de Jurisprudencia con IA", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 
 # ============================================================
@@ -157,7 +165,11 @@ async def consulta_stream(request: Request, pregunta: str = ""):
     return StreamingResponse(
         event_stream(),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache, no-store", "X-Accel-Buffering": "no"},
+        headers={
+            "Cache-Control": "no-cache, no-store",
+            "X-Accel-Buffering": "no",
+            "Access-Control-Allow-Origin": "*",
+        },
     )
 
 
